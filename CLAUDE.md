@@ -311,6 +311,13 @@ L'utilisateur échange en français. En ligne : https://planning-equipe-coa.gith
   d'aspect alerte bleue), « Ajouter à mon agenda » sans badge facultatif, options agenda sans « i ». Les « i » restants :
   Permutations, résumé du mois (majoration, heures), Affichage ; `INFO.hl/reorder/leaveMode/fromToday/alarm` ne sont plus
   utilisés à l'écran (gardés dans `INFO`).
+- **Vue Semaine dans Équipe** (déc. 2026, accord de Raph : « la vue mensuelle est pas mal aussi » → Mois reste par
+  défaut) : bascule `.tt-view` Mois / Semaine en haut de `#calTeam` (choix gardé dans `localStorage['mh_team_view']`).
+  En Semaine (`renderTeamWeek`) : pastilles des semaines du mois affiché (`.wk-pick`, `data-wk` = 1er jour, mémorisé dans
+  `state.cal.wkKey` ; sinon semaine du jour choisi ou d'aujourd'hui), puis un bloc par jour (`.wk-day`, `data-key` → même
+  détail du jour qu'un toucher dans le tableau) : vacations travaillées et congés via `C.teamOfDay` (kind travail/conge,
+  repos masqués), moi en gras bleu, férié, effectif en version courte (« M −2 », phrase complète dans le détail).
+  Les flèches ‹ › changent toujours de mois.
 - **Petits « i » d'explication** (22 nov. 2026, demandé : « on m'a déjà demandé ce que c'était [Comparer] ») : `infoBtn(clé)` /
   `<button class="info-btn" data-info="…">i</button>`, textes dans `INFO` (app.js), bulle unique `#infoPop` sous le bouton (au-dessus
   s'il n'y a pas la place), fermée au toucher ailleurs, au défilement, à Échap et au changement d'onglet. Placés : Comparer,

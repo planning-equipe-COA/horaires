@@ -1760,10 +1760,57 @@
   }
   window.addEventListener('afterprint', () => { document.body.classList.remove('printing'); $('printArea').innerHTML = ''; });
 
+  // ── Vue Semaine de l'onglet Équipe (déc. 2026) : le mois reste par défaut ; la semaine montre, jour par jour,
+  // qui travaille dans chaque vacation (M, S, N…), sans faire glisser le tableau. Choix gardé sur ce téléphone.
+  const TEAM_VIEW_KEY = 'mh_team_view';
+  function teamWeekOn() { return load(TEAM_VIEW_KEY) === 'week'; }
+  function teamViewHTML() {
+    const w = teamWeekOn();
+    return '<div class="tt-view seg" role="tablist" aria-label="Affichage de l\'équipe">' +
+      `<button type="button" role="tab" data-tview="month" aria-selected="${!w}">Mois</button>` +
+      `<button type="button" role="tab" data-tview="week" aria-selected="${w}">Semaine</button></div>`;
+  }
+  function teamWeeks() {
+    const { y, m } = state.cal;
+    return C.monthGrid(y, m).map(r => r.filter(Boolean)).filter(r => r.length);
+  }
+  function teamWeekIndex(weeks, todayKey) {
+    const has = k => weeks.findIndex(w => w.some(d => C.dateKey(d) === k));
+    for (const k of [state.cal.wkKey, state.cal.selected, todayKey]) { const i = k ? has(k) : -1; if (i >= 0) return i; }
+    return 0;
+  }
+  function renderTeamWeek(plan, names, me, todayKey) {
+    const weeks = teamWeeks(), wi = teamWeekIndex(weeks, todayKey), days = weeks[wi] || [];
+    const keys = days.map(d => C.dateKey(d));
+    // effectif : version courte (« M −2 ») ; la phrase complète reste dans le détail du jour
+    const staff = {};
+    staffAlertsFor(keys).forEach(a => {
+      const diff = Math.abs(a.count - a.max), g = a.group && a.group !== 'coa' ? ' ' + GROUPS[a.group] : '';
+      (staff[a.key] = staff[a.key] || []).push(`${a.code} ${a.kind === 'trop' ? '+' : '−'}${diff}${g}`);
+    });
+    const picker = '<div class="wk-pick" role="group" aria-label="Semaine">' + weeks.map((w, i) =>
+      `<button type="button" data-wk="${C.dateKey(w[0])}" aria-pressed="${i === wi}">${w[0].d}${w.length > 1 ? '–' + w[w.length - 1].d : ''}</button>`).join('') + '</div>';
+    const rows = days.map(d => {
+      const k = C.dateKey(d), wd = utc(d).getUTCDay();
+      const team = C.teamOfDay(plan, k, state.codes).filter(g => g.kind === 'travail' || g.kind === 'conge');
+      const cls = ['wk-day', wd === 0 || wd === 6 ? 'we' : '', k === todayKey ? 'today' : '', k === state.cal.selected ? 'sel' : ''].filter(Boolean).join(' ');
+      const hol = C.holidayName(k);
+      const groups = team.length ? team.map(g =>
+        `<div class="wk-g${g.kind === 'conge' ? ' off' : ''}">${chip(g.code)}<span class="wk-names">${g.names.map(n => n === me ? `<strong>${esc(shown(n))}</strong>` : esc(shown(n))).join(', ')}</span></div>`).join('')
+        : '<span class="muted">Pas de planning</span>';
+      return `<button type="button" class="${cls}" data-key="${k}"><span class="wk-date"><span>${WEEKDAYS[(wd + 6) % 7]}</span><b>${d.d}</b></span>` +
+        `<span class="wk-groups">${hol ? `<span class="wk-hol">Férié · ${esc(hol)}</span>` : ''}` +
+        `${staff[k] ? `<span class="wk-staff"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg> Effectif ${staff[k].map(t => `<span>${esc(t)}</span>`).join('')}</span>` : ''}${groups}</span></button>`;
+    }).join('');
+    $('calTeam').innerHTML = teamViewHTML() + picker + `<div class="wk-list">${rows}</div>` +
+      '<p class="hint wk-hint">Touche un jour pour voir son détail. Les repos ne sont pas affichés.</p>';
+  }
+
   function renderTeamTable(plan, names, me, todayKey) {
     const { y, m } = state.cal;
     const dates = C.monthGrid(y, m).flat().filter(Boolean);
     if (state.reorder) { renderReorder(names, me); return; }
+    if (teamWeekOn()) { renderTeamWeek(plan, names, me, todayKey); return; }
     const keys = dates.map(d => C.dateKey(d));
     const rows = teamRowsFor(plan, names, me, keys);
     // codes présents ce mois-ci (dans l'ordre des codes) : touchés, ils sont surlignés dans le tableau
@@ -1810,7 +1857,7 @@
     html += '</table>';
     const legendHTML = legend.length > 1 ? '<div class="tt-legend"><span>Surligner :</span>' + legend.map(c =>
       `<button class="hl-btn" type="button" data-hl="${esc(c)}" aria-pressed="${c === hl}" aria-label="Surligner ${esc(codeLabel(c))}">${chip(c)}</button>`).join('') + '</div>' : '';
-    $('calTeam').innerHTML = legendHTML + `<div class="tt-head"><div class="tt-head-in">${head}</div></div><div class="tt-wrap">${html}</div>` +
+    $('calTeam').innerHTML = teamViewHTML() + legendHTML + `<div class="tt-head"><div class="tt-head-in">${head}</div></div><div class="tt-wrap">${html}</div>` +
       '<div class="tt-tools"><p class="hint">Touche un jour pour voir son équipe, un code pour le surligner et le compter.</p><button id="ttReorder" class="tt-reorder" type="button" aria-label="Réorganiser les noms">↕︎ Ordre des noms</button></div>' +
       `<p id="orderMsg" class="hint order-msg"${state.orderMsg ? '' : ' hidden'}>${esc(state.orderMsg || '')}</p>` +
       '';
@@ -2222,6 +2269,10 @@
 
   $('calCompare').addEventListener('change', e => { state.cal.compare = e.target.value; renderCalendar(); });
   $('calTeam').addEventListener('click', async e => {
+    const tv = e.target.closest('[data-tview]');
+    if (tv) { try { localStorage.setItem(TEAM_VIEW_KEY, tv.dataset.tview); } catch (err) { /* stockage indisponible */ } renderCalendar(); return; }
+    const wb = e.target.closest('[data-wk]');
+    if (wb) { state.cal.wkKey = wb.dataset.wk; renderCalendar(); return; }
     const hlBtn = e.target.closest('.hl-btn');
     if (hlBtn) { state.cal.hl = state.cal.hl === hlBtn.dataset.hl ? '' : hlBtn.dataset.hl; renderCalendar(); return; }
     const id = e.target.id;
