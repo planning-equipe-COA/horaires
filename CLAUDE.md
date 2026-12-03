@@ -34,6 +34,12 @@ L'utilisateur échange en français. En ligne : https://planning-equipe-coa.gith
   posé en `textContent`. Restent volontairement des emoji : les pastilles de couleur des titres de l'agenda
   du téléphone (🟤 Matin…, voir Couleurs) et les menus de couleur (un `<option>` ne peut pas contenir d'icône).
 - `manifest.json`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` — ajout à l'écran d'accueil.
+  Icône depuis le 3 déc. 2026 (choix de Raph) : trois pastilles **P C E** aux couleurs Matin / Soir / Nuit (marron, jaune,
+  bleu) avec le trait des jours travaillés, sur fond bleu nuit dégradé (#16508f → #0a2a52). « M S N » écarté (se lisait
+  comme la messagerie MSN) ; PCE = Poste de Coordination de l'Exploitation (l'appli est née pour les COA du PCE, des ROA
+  l'utilisent aussi). Source SVG non versionnée : refaire si besoin depuis cette description. Changer l'icône = monter
+  les `?v=` des PNG (index.html, manifest.json, sw.js) + celui de manifest.json ; sur un téléphone, l'icône déjà posée
+  ne change qu'en retirant puis rajoutant l'appli à l'écran d'accueil.
 - `sw.js` — **ouverture depuis la copie du téléphone** (instantané, même sans réseau). À chaque ouverture
   (et au retour sur l'appli, message `check` envoyé par la page, 60 s mini) il retélécharge tous les `FILES`
   en arrière-plan ; si un seul a changé, toute la copie est remplacée d'un coup et la page affiche le bandeau
