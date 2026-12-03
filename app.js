@@ -1111,6 +1111,7 @@
     $('calCompare').value = state.cal.compare;
     $('calCompare').classList.toggle('on', !!state.cal.compare);
     $('calCompare').hidden = empty || names.length < 2;
+    renderPickPills(names, name, me);
     const cmp = state.cal.compare ? plan.agents[state.cal.compare] : null;
     $('compareLegend').hidden = !cmp;
     if (cmp) $('compareLegend').innerHTML = `En haut <strong>${esc(shown(name))}</strong>, en bas <strong>${esc(shown(state.cal.compare))}</strong>. ` +
@@ -2117,6 +2118,57 @@
     state.cal.y = t.y; state.cal.m = t.m; state.cal.selected = C.dateKey(t);
     renderCalendar();
   });
+  // Pastilles « Moi ▾ » et « Comparer » (refonte déc. 2026) : remplacent les deux menus déroulants, qui restent cachés
+  // et gardent leur rôle (valeur + événement change). Le choix se fait dans une feuille qui monte du bas (#pickSheet).
+  function renderPickPills(names, name, me) {
+    const caret = '<svg class="ic pp-caret" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>';
+    const isMe = name && name === me;
+    $('agentBtn').hidden = !names.length;
+    $('agentBtn').classList.toggle('other', !isMe);
+    $('agentBtn').innerHTML = `<span class="pp-dot"${isMe ? '' : ' data-o'}></span><span class="pp-txt">${isMe ? 'Moi' : esc(shown(name))}</span>${caret}`;
+    $('agentBtn').setAttribute('aria-label', 'Planning affiché : ' + (isMe ? 'le mien' : shown(name)) + '. Changer');
+    const c = state.cal.compare;
+    $('cmpBtn').hidden = $('calCompare').hidden;
+    $('cmpBtn').classList.toggle('on', !!c);
+    $('cmpBtn').innerHTML = ICON('swap') + (c ? `<span class="pp-txt">${esc(shown(c))}</span><span class="pp-x" aria-hidden="true">✕</span>` : '<span class="pp-txt">Comparer</span>');
+    $('cmpBtn').setAttribute('aria-label', c ? 'Arrêter de comparer avec ' + shown(c) : 'Comparer avec un collègue');
+  }
+  function openPick(kind) {
+    const names = [...$(kind === 'agent' ? 'calAgent' : 'calCompare').options].map(o => o.value).filter(Boolean);
+    const me = load(STORAGE_NAME_KEY), cur = kind === 'agent' ? state.cal.agent : state.cal.compare;
+    $('pickTitle').textContent = kind === 'agent' ? 'Planning de…' : 'Comparer avec…';
+    $('pickHint').hidden = kind !== 'compare';
+    if (kind === 'compare') $('pickHint').textContent = INFO.compare;
+    const ordered = names.slice().sort((a, b) => (b === me) - (a === me));
+    $('pickList').innerHTML = ordered.map(n => `<button type="button" class="pick-item${n === cur ? ' on' : ''}" data-n="${esc(n)}">` +
+      `<span class="pi-av">${esc(shown(n).split(/\s+/).map(w => w[0]).join('').slice(0, 2))}</span>` +
+      `<span class="pi-name">${esc(shown(n))}${n === me ? ' <span class="muted">· moi</span>' : ''}</span>${n === cur ? '<span class="pi-ok" aria-hidden="true">✓</span>' : ''}</button>`).join('');
+    $('pickSheet').dataset.kind = kind;
+    $('pickSheet').hidden = false;
+    $('pickSheet').querySelector('.sheet-panel').scrollTop = 0;
+    document.body.classList.add('sheet-open');
+  }
+  function closePick() {
+    if ($('pickSheet').hidden) return;
+    $('pickSheet').hidden = true;
+    if ($('utilesSheet').hidden && $('daySheet').hidden) document.body.classList.remove('sheet-open');
+  }
+  $('agentBtn').addEventListener('click', () => openPick('agent'));
+  $('cmpBtn').addEventListener('click', () => {
+    if (state.cal.compare) { $('calCompare').value = ''; $('calCompare').dispatchEvent(new Event('change')); return; }
+    openPick('compare');
+  });
+  $('pickSheet').addEventListener('click', e => {
+    if (e.target.closest('[data-close]')) { closePick(); return; }
+    const b = e.target.closest('.pick-item');
+    if (!b) return;
+    const sel = $($('pickSheet').dataset.kind === 'agent' ? 'calAgent' : 'calCompare');
+    sel.value = b.dataset.n;
+    closePick();
+    sel.dispatchEvent(new Event('change'));
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePick(); });
+
   // regarder le planning d'un collègue ne change pas « Je suis » (sinon ton numéro ou tes envois partiraient à son nom)
   $('calAgent').addEventListener('change', e => {
     state.cal.agent = e.target.value;
