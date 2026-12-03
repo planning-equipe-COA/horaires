@@ -545,8 +545,8 @@
         ` le ${longDate(pubAtOf(p))}` + (syncOk ? ` · vérifié ${agoText(syncOk)}` : ''));
     }
     $('importHint').textContent = joined
-      ? 'Le fichier Excel reste sur ton appareil. Comme tu es dans l\'équipe, l\'appli te proposera d\'envoyer les noms et les codes à tes collègues, chiffrés avec le code d\'équipe.'
-      : 'Le fichier est lu sur ton appareil et le planning reste sur ce téléphone : rien n\'est envoyé sur Internet.';
+      ? 'Le fichier reste sur ton téléphone. L\'appli te proposera de l\'envoyer à l\'équipe, chiffré avec le code d\'équipe.'
+      : 'Le fichier est lu sur ton téléphone, rien n\'est envoyé sur Internet.';
   }
 
   // ── Alertes d'équipe : clé de publication bientôt expirée, planning d'équipe pas vérifié depuis longtemps
@@ -1808,12 +1808,12 @@
       }).join('') + '</tr></tfoot>';
     }
     html += '</table>';
-    const legendHTML = legend.length > 1 ? '<div class="tt-legend"><span>Surligner ' + infoBtn('hl', 'surligner') + ' :</span>' + legend.map(c =>
+    const legendHTML = legend.length > 1 ? '<div class="tt-legend"><span>Surligner :</span>' + legend.map(c =>
       `<button class="hl-btn" type="button" data-hl="${esc(c)}" aria-pressed="${c === hl}" aria-label="Surligner ${esc(codeLabel(c))}">${chip(c)}</button>`).join('') + '</div>' : '';
     $('calTeam').innerHTML = legendHTML + `<div class="tt-head"><div class="tt-head-in">${head}</div></div><div class="tt-wrap">${html}</div>` +
-      '<div class="tt-tools"><button id="ttReorder" type="button">↕︎ Réorganiser les noms</button>' + infoBtn('reorder', 'réorganiser les noms') + '</div>' +
+      '<div class="tt-tools"><p class="hint">Touche un jour pour voir son équipe, un code pour le surligner et le compter.</p><button id="ttReorder" class="tt-reorder" type="button" aria-label="Réorganiser les noms">↕︎ Ordre des noms</button></div>' +
       `<p id="orderMsg" class="hint order-msg"${state.orderMsg ? '' : ' hidden'}>${esc(state.orderMsg || '')}</p>` +
-      '<p class="hint">Touche un jour pour voir l\'équipe de ce jour-là, ou un code pour le surligner. Fais glisser le tableau pour voir tout le mois.</p>';
+      '';
     const wrap = $('calTeam').querySelector('.tt-wrap'), headIn = $('calTeam').querySelector('.tt-head-in');
     wrap.addEventListener('scroll', () => { if (headIn.scrollLeft !== wrap.scrollLeft) headIn.scrollLeft = wrap.scrollLeft; }, { passive: true });
     headIn.addEventListener('scroll', () => { if (wrap.scrollLeft !== headIn.scrollLeft) wrap.scrollLeft = headIn.scrollLeft; }, { passive: true });
@@ -3129,6 +3129,7 @@
         `</div>${onlyPlan ? '' : `<button type="button" class="lv-del" data-from="${p.from}" data-to="${p.to}" aria-label="Retirer cette période"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>`}</li>`;
     }).join('') : '<li class="lv-empty">Aucun congé en ' + y + '. Touche un jour pour le poser.</li>';
     $('leaveShare').disabled = !periods.some(p => p.keys.some(k => set.get(k) !== 'plan'));
+    $('leaveShareHint').hidden = !($('leaveShare').disabled && periods.length);
     renderLeaveSug();
   }
   function leaveMove(delta) {

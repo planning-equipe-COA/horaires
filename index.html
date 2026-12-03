@@ -84,7 +84,7 @@
 
   <section id="leaveCard" class="card leave" data-tab="conges">
     <h2 class="leave-h">Mes congés</h2>
-    <p class="hint">Touche les jours à poser. Gardé seulement sur ce téléphone : rien n'est envoyé à l'équipe.</p>
+    <p class="hint">Touche les jours à poser. Ils restent sur ce téléphone.</p>
     <p id="leaveNoName" class="remind" hidden>Choisis ton nom dans Réglages → « Je suis » pour voir ton planning ici.</p>
     <div id="leaveCounter" class="leave-counter" aria-live="polite">
       <div class="lc-top"><span class="lc-num"><strong id="leaveUsed" data-v="0">0</strong> / 26 jours de CA posés en <span id="leaveYear"></span></span><span id="leaveLeft" class="lc-left"></span></div>
@@ -93,7 +93,7 @@
     </div>
     <div class="leave-cal">
     <div id="leaveMode" class="leave-mode" role="group" aria-label="Ce que je pose"><span>Je pose :</span>
-      <button type="button" data-mode="CA" aria-pressed="true">CA <small>congé</small></button><button type="button" data-mode="RC" aria-pressed="false">RC <small>récup</small></button><button type="button" class="info-btn" data-info="leaveMode" aria-label="Explication : CA ou RC" aria-expanded="false">i</button></div>
+      <button type="button" data-mode="CA" aria-pressed="true">CA <small>congé</small></button><button type="button" data-mode="RC" aria-pressed="false">RC <small>récup</small></button></div>
     <div class="cal-head">
       <h2 id="leaveTitle"></h2>
       <button id="leaveToday" class="today-pill" type="button">Aujourd'hui</button>
@@ -101,28 +101,28 @@
       <button id="leaveNext" class="cal-nav" type="button" aria-label="Mois suivant">›</button>
     </div>
     <div id="leaveGrid" class="cal-grid leave-grid"></div>
-    <p class="hint leave-tip">Astuce : laisse le doigt appuyé sur un jour puis fais glisser pour prendre les jours suivants.</p>
+    <p class="hint leave-tip">Appui long puis glisse pour prendre plusieurs jours. Les RC ne sont pas décomptés des 26.</p>
     </div>
     <p id="leaveMsg" class="leave-msg" role="status" hidden></p>
-    <p class="hint leave-legend"><span class="lg lg-pose"></span> posé <span class="lg lg-rc"></span> RC <span class="lg lg-tn"></span> tombée de nuit incluse <span class="lg lg-plan"></span> au planning
-      <span id="leaveCoaLegend"><span class="lv-n lg-n">2</span> COA déjà en congé · <span class="lg lg-full"></span> 3 COA ou plus</span></p>
+    <p class="hint leave-legend"><span class="lgi"><span class="lg lg-pose"></span> posé</span><span class="lgi"><span class="lg lg-rc"></span> RC</span><span class="lgi"><span class="lg lg-tn"></span> tombée de nuit incluse</span><span class="lgi"><span class="lg lg-plan"></span> au planning</span><span id="leaveCoaLegend"><span class="lgi"><span class="lv-n lg-n">2</span> COA déjà en congé</span><span class="lgi"><span class="lg lg-full"></span> 3 COA ou plus</span></span></p>
     <details id="leaveSugBox" class="leave-range leave-sug">
-      <summary><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg> Propositions : où poser pour un maximum de repos</summary>
-      <p class="hint">D'après ton planning, les périodes où quelques jours posés donnent le plus long repos d'affilée (repos, tombée de nuit incluse et jours à 3 COA pris en compte).</p>
+      <summary><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg> Où poser pour plus de repos</summary>
+      <p class="hint">Les périodes où quelques jours posés donnent le plus long repos d'affilée, d'après ton planning.</p>
       <div class="lr-row" role="group" aria-label="Nombre de jours à poser">Jours à poser :
         <span id="leaveSugN" class="sug-n"><button type="button" data-n="1">1</button><button type="button" data-n="3">3</button><button type="button" data-n="5">5</button><button type="button" data-n="10">10</button></span></div>
       <ul id="leaveSug" class="leave-list sug-list"></ul>
     </details>
     <details class="leave-range">
-      <summary>Poser une période</summary>
+      <summary><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg> Poser une période</summary>
       <div class="lr-row lr-dates"><label>Du <input id="leaveFrom" type="date"></label><label>au <input id="leaveTo" type="date"></label></div>
       <div class="lr-row lr-btns"><button id="leaveAdd" type="button" class="primary">Poser</button><button id="leaveDel" type="button">Retirer</button></div>
-      <p class="hint">Les repos du planning (R, RF…) restent des repos et ne sont pas décomptés.</p>
+      <p class="hint">Les repos (R, RF…) ne sont pas décomptés.</p>
     </details>
     <h3 class="leave-sub">Mes périodes</h3>
     <ul id="leaveList" class="leave-list"></ul>
     <div class="leave-actions">
       <button id="leaveShare" type="button" class="primary leave-share"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg> Envoyer ma demande</button>
+      <p id="leaveShareHint" class="hint leave-share-hint" hidden>Rien de nouveau à envoyer : ces jours sont déjà au planning.</p>
       <button id="leavePrint" type="button" class="leave-print"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg> Imprimer / PDF</button>
     </div>
   </section>
@@ -132,8 +132,7 @@
   <section id="meCard" class="card me-card" data-tab="reglages" hidden>
     <label class="me-row" for="meName"><span class="me-label"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg> Je suis</span>
       <select id="meName" aria-label="Ton nom"></select></label>
-    <p class="hint">Ton nom sert pour « Aujourd'hui / Demain », l'agenda du téléphone, ton numéro et les envois à l'équipe.
-      Regarder le planning d'un collègue ne le change pas.</p>
+    <p class="hint">Sert pour « Aujourd'hui », l'agenda et les envois à l'équipe. Regarder un collègue ne le change pas.</p>
   </section>
   </div>
   <h3 class="sgroup-title" data-tab="reglages">Mon planning</h3>
@@ -143,15 +142,14 @@
       <summary><h2><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg> <span id="importTitle">Importer un nouveau planning</span></h2></summary>
     <label id="drop" class="drop" for="file">
       <strong>Choisir le fichier Excel</strong>
-      <span>ou le glisser ici (.xls, .xlsx, .xlsm) · tu peux en sélectionner plusieurs</span>
+      <span>.xls, .xlsx ou .xlsm · plusieurs possibles</span>
       <span id="fileName" class="file-name"></span>
     </label>
     <input id="file" type="file" accept=".xls,.xlsx,.xlsm,.csv" multiple hidden>
     <div id="updRow" class="upd-row" hidden>
       <div class="upd-head"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>
-        <label for="updDate">Date de mise à jour du tableau</label><span class="upd-opt">facultatif</span></div>
-      <p class="hint">La date écrite en rouge à côté de « mise à jour » dans le fichier Excel. Tes collègues la verront
-        dans la ligne « Nouveau planning modifié le … ». À saisir avant « Envoyer à l'équipe ».</p>
+        <label for="updDate">Date de mise à jour</label><span class="upd-opt">facultatif</span></div>
+      <p class="hint">Celle écrite en rouge dans le fichier Excel. L'équipe la verra ; à saisir avant l'envoi.</p>
       <input type="date" id="updDate">
     </div>
     <p id="saved" class="saved" hidden></p>
@@ -164,7 +162,7 @@
         <button id="publishUndo" hidden>Annuler l'envoi</button>
       </div>
     </div>
-    <p id="importHint" class="hint">Le fichier est lu sur ton appareil et le planning reste sur ce téléphone : rien n'est envoyé sur Internet.</p>
+    <p id="importHint" class="hint">Le fichier est lu sur ton téléphone, rien n'est envoyé sur Internet.</p>
     <div id="sheetRow" class="row" hidden>
       <label for="sheet">Feuille</label>
       <select id="sheet"></select>
@@ -181,12 +179,12 @@
   </section>
   <section id="previewCard" class="card" data-tab="reglages" hidden>
     <details id="exportDetails" class="fold">
-      <summary><h2><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg> Ajouter à l'agenda du téléphone <span class="opt">facultatif</span></h2></summary>
+      <summary><h2><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg> Ajouter à mon agenda</h2></summary>
     <div id="changes" class="changes" hidden></div>
     <p id="summary" class="summary"></p>
     <div id="unknown" class="unknown" hidden></div>
-    <label class="check"><input type="checkbox" id="fromToday"> Seulement à partir d'aujourd'hui <button type="button" class="info-btn" data-info="fromToday" aria-label="Explication : seulement à partir d'aujourd'hui" aria-expanded="false">i</button></label>
-    <label class="check"><input type="checkbox" id="alarm"> Rappel la veille à 20 h (jours travaillés) <button type="button" class="info-btn" data-info="alarm" aria-label="Explication : rappel la veille" aria-expanded="false">i</button></label>
+    <label class="check"><input type="checkbox" id="fromToday"> Sans les jours déjà passés</label>
+    <label class="check"><input type="checkbox" id="alarm"> Rappel la veille à 20 h <span class="muted">(iPhone)</span></label>
     <button id="download" class="primary">Télécharger pour mon agenda (.ics)</button>
     <details class="help">
       <summary>Comment l'ajouter à mon agenda ?</summary>
@@ -397,9 +395,9 @@
         <p>Toucher un de ses jours travaillés → « Permutations possibles » (classées de la meilleure à la moins bonne, avec les règles de repos) → « Proposer » prépare un SMS au collègue. Seulement entre agents du même groupe (ROA avec ROA, COA avec COA).</p>
         <h3>7. Autres fonctions</h3>
         <ul>
-          <li><strong>Les petits « i »</strong> : à côté de Comparer, Surligner, Réorganiser, Permutations, du résumé du mois et des congés ; les toucher affiche une explication.</li>
+          <li><strong>Les petits « i »</strong> : à côté de Permutations, du résumé du mois et de l'affichage ; les toucher affiche une explication. Comparer s'explique dans sa liste.</li>
           <li><strong>Importer vite</strong> : bouton « Importer » en haut de Planning et Équipe, puis choisir le tableau dans « Récents » ; l'aperçu et « Envoyer à l'équipe » s'ouvrent ensuite.</li>
-          <li><strong>Congés</strong> : onglet Congés, toucher les jours à poser, ou laisser le doigt appuyé puis glisser pour prendre plusieurs jours (ou « Poser une période »). « Propositions » indique où poser 1, 3, 5 ou 10 jours pour avoir le plus long repos d'affilée. Choisir « Je pose : CA » ou « RC » (les RC ne sont pas décomptées). Compteur des 26 jours, tombée de nuit qui suit les vacances ajoutée d'office, info quand 3 COA sont déjà en congé ; « Envoyer ma demande » prépare le message, « Imprimer / PDF » donne une page A4 avec l'année entière. Gardé seulement sur le téléphone, pas envoyé à l'équipe.</li>
+          <li><strong>Congés</strong> : onglet Congés, toucher les jours à poser, ou laisser le doigt appuyé puis glisser pour prendre plusieurs jours (ou « Poser une période »). « Où poser pour plus de repos » indique où poser 1, 3, 5 ou 10 jours pour avoir le plus long repos d'affilée. Choisir « Je pose : CA » ou « RC » (les RC ne sont pas décomptées). Compteur des 26 jours, tombée de nuit qui suit les vacances ajoutée d'office, info quand 3 COA sont déjà en congé ; « Envoyer ma demande » prépare le message, « Imprimer / PDF » donne une page A4 avec l'année entière. Gardé seulement sur le téléphone, pas envoyé à l'équipe.</li>
           <li><strong>Agenda du téléphone</strong> : Réglages → Exporter vers l'agenda (réimporter met à jour sans doublon).</li>
           <li><strong>Effectif à vérifier</strong> : une alerte rouge signale les jours où il y a trop ou pas assez d'agents sur une vacation (COA : 3 matins, 2 soirs, 1 nuit ; ROA : 1 de chaque).</li>
           <li><strong>Imprimer / PDF</strong> : bouton imprimante en haut à droite.</li>

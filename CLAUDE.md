@@ -301,6 +301,16 @@ L'utilisateur échange en français. En ligne : https://planning-equipe-coa.gith
   d'onglet** (`main.tab-in`, animation `tabIn`). **Glissement des mois qui suit le doigt** sur `#calGrid`/`#calList`
   (translation `dx*0.45` + opacité, mois changé si |dx| > 50 et geste horizontal, retour animé sinon). Tout est coupé
   en `prefers-reduced-motion` (`reduceMotion()`), barre normale à l'impression.
+- **Refonte étape 3** (déc. 2026, « tu peux aller au bout ») : moins de « i », textes raccourcis, mêmes lignes partout.
+  Équipe : plus de « i » sur Surligner ni Réorganiser ; consigne courte à gauche + pastille discrète **« ↕ Ordre des noms »**
+  (`#ttReorder.tt-reorder`, l'écran de réorganisation garde son explication). Congés : plus de « i » CA/RC (dit dans
+  l'astuce : « Les RC ne sont pas décomptés des 26 »), légende en étiquettes `.lgi` insécables, « Où poser pour plus de
+  repos » et « Poser une période » = lignes icône + chevron (`.leave-range > summary`), « Envoyer ma demande » grisé
+  franchement + raison dessous (`#leaveShareHint`, quand toutes les périodes sont déjà au planning). Réglages : textes
+  « Je suis » / import raccourcis, zone d'import plus compacte, « Date de mise à jour » en simple encadré gris (plus
+  d'aspect alerte bleue), « Ajouter à mon agenda » sans badge facultatif, options agenda sans « i ». Les « i » restants :
+  Permutations, résumé du mois (majoration, heures), Affichage ; `INFO.hl/reorder/leaveMode/fromToday/alarm` ne sont plus
+  utilisés à l'écran (gardés dans `INFO`).
 - **Petits « i » d'explication** (22 nov. 2026, demandé : « on m'a déjà demandé ce que c'était [Comparer] ») : `infoBtn(clé)` /
   `<button class="info-btn" data-info="…">i</button>`, textes dans `INFO` (app.js), bulle unique `#infoPop` sous le bouton (au-dessus
   s'il n'y a pas la place), fermée au toucher ailleurs, au défilement, à Échap et au changement d'onglet. Placés : Comparer,

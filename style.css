@@ -1142,3 +1142,34 @@ main.tab-in > :not([hidden]) { animation: tabIn .3s cubic-bezier(.2, .8, .2, 1) 
   body[data-tab="conges"] .tabbar { padding: 3px; bottom: calc(4px + env(safe-area-inset-bottom)); }
 }
 @media print { .tabbar { display: none; } }
+
+/* ── Refonte étape 3 (déc. 2026) : Équipe, Congés, Réglages harmonisés, moins de « i » ── */
+/* Équipe : consigne courte à gauche, « Ordre des noms » discret à droite */
+.tt-tools { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.tt-tools .hint { flex: 1; margin: 0; font-size: .82rem; }
+.tt-tools .tt-reorder { flex: none; margin: 0; padding: 7px 12px; min-height: 36px; border-radius: 999px; font-size: .82rem; font-weight: 600;
+  background: var(--chip); border: 0; color: var(--text); }
+/* Congés : légende en petites étiquettes qui ne se coupent pas */
+.leave-legend { gap: 6px 14px; }
+.leave-legend .lgi { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.leave-legend > span[id] { gap: 6px 14px; }
+.leave-legend > span[id][hidden] { display: none; }
+/* « Où poser » et « Poser une période » : mêmes lignes que les Réglages (icône + chevron) */
+.leave-range > summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.leave-range > summary::-webkit-details-marker { display: none; }
+.leave-range > summary .ic { flex: none; width: 20px; height: 20px; color: var(--accent); }
+.leave-range > summary::after { content: ''; flex: none; width: 8px; height: 8px; margin: 0 4px 3px auto;
+  border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .2s; }
+.leave-range[open] > summary::after { transform: rotate(-135deg); margin-bottom: -3px; }
+.leave-range { padding: 6px 14px; }
+.leave-range[open] { padding-bottom: 12px; }
+/* Envoyer ma demande grisé franchement quand il n'y a rien à envoyer, avec la raison dessous */
+.leave-actions .leave-share:disabled { background: var(--chip); color: var(--muted); border-color: transparent; opacity: 1; box-shadow: none; }
+.leave-share-hint { margin: -2px 0 2px; text-align: center; font-size: .8rem; }
+/* Réglages : import plus compact, date de mise à jour = simple champ, plus une alerte */
+.drop { padding: 14px 12px; }
+.drop span:not(.file-name) { font-size: .85rem; }
+.upd-row { border: 1px solid var(--line); background: transparent; padding: 10px 12px; }
+.upd-row .hint { font-size: .82rem; }
+.upd-head .ic { color: var(--muted); }
+.upd-head label { font-weight: 600; }
