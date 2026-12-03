@@ -295,6 +295,12 @@ L'utilisateur échange en français. En ligne : https://planning-equipe-coa.gith
   rond plein de la couleur du service, jour choisi = fond léger ; **le tiret des jours travaillés reste** (demandé le 19 nov.).
   « Cases colorées » inchangé. Étapes suivantes prévues : 2 = gestes, transitions, barre d'onglets flottante ; 3 = Équipe,
   Congés, Réglages harmonisés, moins de « i », textes plus courts.
+- **Refonte étape 2** (déc. 2026) : **barre d'onglets flottante** (`.tabbar` détachée des bords, arrondie, translucide
+  `backdrop-filter`), **capsule qui glisse** sous l'onglet actif (`.tab-ind`, position = variable CSS `--ti` posée dans
+  `setTab` et à l'init) ; `main` a un padding bas de 112 px, `.update-bar` remontée au-dessus. **Fondu à chaque changement
+  d'onglet** (`main.tab-in`, animation `tabIn`). **Glissement des mois qui suit le doigt** sur `#calGrid`/`#calList`
+  (translation `dx*0.45` + opacité, mois changé si |dx| > 50 et geste horizontal, retour animé sinon). Tout est coupé
+  en `prefers-reduced-motion` (`reduceMotion()`), barre normale à l'impression.
 - **Petits « i » d'explication** (22 nov. 2026, demandé : « on m'a déjà demandé ce que c'était [Comparer] ») : `infoBtn(clé)` /
   `<button class="info-btn" data-info="…">i</button>`, textes dans `INFO` (app.js), bulle unique `#infoPop` sous le bouton (au-dessus
   s'il n'y a pas la place), fermée au toucher ailleurs, au défilement, à Échap et au changement d'onglet. Placés : Comparer,

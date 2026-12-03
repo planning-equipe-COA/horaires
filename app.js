@@ -2356,15 +2356,25 @@
     savePlan();
     renderCalendar();
   });
-  // glisser à gauche / à droite pour changer de mois
-  let touchX = null, touchY = null;
+  // glisser à gauche / à droite pour changer de mois ; le calendrier suit le doigt (refonte étape 2, déc. 2026)
+  let touchX = null, touchY = null, swipeOn = false;
+  const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   ['calGrid', 'calList'].forEach(id => {
-    $(id).addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
-    $(id).addEventListener('touchend', e => {
+    const el = $(id);
+    el.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; swipeOn = false; el.style.transition = 'none'; }, { passive: true });
+    el.addEventListener('touchmove', e => {
+      if (touchX == null || reduceMotion()) return;
+      const dx = e.touches[0].clientX - touchX, dy = e.touches[0].clientY - touchY;
+      if (!swipeOn && Math.abs(dx) > 12 && Math.abs(dx) > 1.5 * Math.abs(dy)) swipeOn = true;
+      if (swipeOn) { el.style.transform = `translateX(${dx * 0.45}px)`; el.style.opacity = String(1 - Math.min(.5, Math.abs(dx) / 600)); }
+    }, { passive: true });
+    el.addEventListener('touchend', e => {
       if (touchX == null) return;
       const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
       touchX = null;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) moveMonth(dx < 0 ? 1 : -1);
+      el.style.transition = 'transform .25s cubic-bezier(.2, .8, .2, 1), opacity .25s';
+      el.style.transform = ''; el.style.opacity = '';
+      if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) { el.style.transition = 'none'; moveMonth(dx < 0 ? 1 : -1); }
     }, { passive: true });
   });
   $('download').addEventListener('click', download);
@@ -3461,6 +3471,8 @@
     state.tab = t;
     document.body.dataset.tab = t;
     document.querySelectorAll('.tab[data-tab-btn]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tabBtn === t)));
+    document.querySelector('.tabbar').style.setProperty('--ti', ['planning', 'equipe', 'conges', 'reglages'].indexOf(t));
+    if (changed) { const m = document.querySelector('main'); m.classList.remove('tab-in'); void m.offsetWidth; m.classList.add('tab-in'); }
     if (t === 'conges') { store(STORAGE_TAB_KEY, t); state.leave.msg = null; renderLeave(); }
     else if (t === 'reglages') {
       renderNotesCard();
@@ -3667,6 +3679,7 @@
 
   renderCodes();
   document.body.dataset.tab = state.tab;
+  document.querySelector('.tabbar').style.setProperty('--ti', ['planning', 'equipe', 'conges', 'reglages'].indexOf(state.tab));
   document.querySelectorAll('.tab[data-tab-btn]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tabBtn === state.tab)));
   if (state.plan && !load(STORAGE_PLAN_KEY)) savePlan(); // reprise de l'ancien suivi des exports
   openOnUsefulMonth();

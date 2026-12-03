@@ -1108,3 +1108,37 @@ body:not(.tint-cells) #calGrid .cal-cell.swap { border: 1px dashed var(--ok); }
 #calGrid .cal-cell.today .n { background: var(--wc, var(--accent)); color: #fff; }
 #calGrid { row-gap: 6px; }
 .cal-wd { font-weight: 600; letter-spacing: .04em; }
+
+/* ══ Refonte étape 2 (déc. 2026) : barre d'onglets flottante, transitions ══════════════════════════════════════ */
+main { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+.tabbar {
+  left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto;
+  padding: 6px; border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); border-radius: 26px;
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .16), 0 1px 0 rgba(255, 255, 255, .35) inset;
+}
+.tabbar-in { position: relative; }
+.tab { z-index: 1; padding: 7px 0 5px; border-radius: 20px; transition: color .25s; }
+.tab svg { transition: transform .3s cubic-bezier(.2, .8, .2, 1.4); }
+.tab[aria-selected="true"] svg { transform: translateY(-1px) scale(1.06); }
+.tab:active svg { transform: scale(.88); }
+/* capsule qui glisse sous l'onglet choisi */
+.tab-ind {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 25%; border-radius: 20px; z-index: 0;
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  transform: translateX(calc(var(--ti, 0) * 100%)); transition: transform .38s cubic-bezier(.3, 1.3, .4, 1);
+}
+.update-bar { bottom: calc(92px + env(safe-area-inset-bottom)); }
+/* changement d'onglet : le contenu apparaît en fondu, avec un léger glissement */
+main.tab-in > :not([hidden]) { animation: tabIn .3s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes tabIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+#calGrid, #calList { will-change: transform; }
+@media (prefers-reduced-motion: reduce) {
+  .tab-ind, .tab svg { transition: none; }
+  main.tab-in > :not([hidden]) { animation: none; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  body[data-tab="conges"] .tabbar { padding: 3px; bottom: calc(4px + env(safe-area-inset-bottom)); }
+}
+@media print { .tabbar { display: none; } }
