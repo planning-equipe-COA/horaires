@@ -969,7 +969,7 @@
     if (!NOTIF_URL || !teamCode()) return;
     try {
       const sub = await mySubscription();
-      await notifPost('/notify', { title: 'Planning d\'équipe', body, except: sub ? sub.endpoint : null }); // iPhone ajoute « from Planning COA »
+      await notifPost('/notify', { title: 'Planning d\'équipe', body, except: sub ? sub.endpoint : null }); // iPhone ajoute « from Planning PCE »
     } catch (e) { /* les collègues verront le planning à l'ouverture */ }
   }
   const b64uToBytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
@@ -1668,7 +1668,7 @@
     const list = [...codes].sort((a, b) => ((order.indexOf(a) + 1) || 999) - ((order.indexOf(b) + 1) || 999) || a.localeCompare(b));
     return list.length ? '<p class="pr-legend">' + list.map(c => `<span>${chip(c)} ${esc(codeLabel(c))}</span>`).join('') + '</p>' : '';
   }
-  const printedOn = () => 'Planning COA · imprimé le ' + new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const printedOn = () => 'Planning PCE · imprimé le ' + new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   function printMePage(plan, me, seg) {
     const days = plan.agents[me] || {}, remarks = (plan.remarks || {})[me] || {};
     const used = new Set();
@@ -2441,7 +2441,7 @@
   $('shareLink').addEventListener('click', async () => {
     const btn = $('shareLink');
     if (navigator.share) {
-      try { await navigator.share({ title: 'Planning COA', url: SHARE_URL }); } catch (e) { /* partage annulé */ }
+      try { await navigator.share({ title: 'Planning PCE', url: SHARE_URL }); } catch (e) { /* partage annulé */ }
       return;
     }
     try {
@@ -2634,7 +2634,7 @@
     }
     try {
       const reg = await navigator.serviceWorker.ready;
-      await reg.showNotification('Planning COA', { body: 'Les notifications marchent sur ce téléphone.', icon: 'icon-192.png?v=2', tag: 'test' });
+      await reg.showNotification('Planning PCE', { body: 'Les notifications marchent sur ce téléphone.', icon: 'icon-192.png?v=2', tag: 'test' });
     } catch (e) { $('notifMsg').textContent = 'Essai impossible sur ce téléphone.'; }
   });
 
@@ -3593,7 +3593,7 @@
     const file = new File([data], fname, { type: 'application/json' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title: 'Mes notes Planning COA' });
+        await navigator.share({ files: [file], title: 'Mes notes Planning PCE' });
         notesMsg('✓ Sauvegarde envoyée : garde le fichier (Fichiers, Drive, e-mail…).', 'ok');
       } catch (e) { /* partage annulé */ }
       return;
@@ -3616,7 +3616,7 @@
       let data;
       try { data = JSON.parse(reader.result); } catch (err) { data = null; }
       if (!data || data.type !== 'notes' || !data.notes || typeof data.notes !== 'object') {
-        notesMsg('Ce fichier n\'est pas une sauvegarde de notes Planning COA.', 'err');
+        notesMsg('Ce fichier n\'est pas une sauvegarde de notes Planning PCE.', 'err');
         return;
       }
       let added = 0, kept = 0;
@@ -3723,7 +3723,7 @@
 
   // Mode d'emploi : imprimer / PDF (une page A4)
   $('helpPrint').addEventListener('click', () => {
-    $('printArea').innerHTML = '<section class="pr-page pr-help"><header class="pr-head"><h1>Planning COA</h1><p>Mode d\'emploi</p></header>' +
+    $('printArea').innerHTML = '<section class="pr-page pr-help"><header class="pr-head"><h1>Planning PCE</h1><p>Mode d\'emploi</p></header>' +
       $('helpBody').innerHTML + `<footer class="pr-foot">${esc(printedOn())}</footer></section>`;
     document.body.classList.add('printing');
     setTimeout(() => window.print(), 60);

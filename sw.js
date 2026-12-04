@@ -1,10 +1,10 @@
-// Planning COA — fonctionnement hors connexion et ouverture instantanée.
+// Planning PCE — fonctionnement hors connexion et ouverture instantanée.
 // L'appli s'ouvre toujours depuis la copie gardée sur le téléphone (immédiat, même avec un réseau faible ou
 // absent). À chaque ouverture, on vérifie en arrière-plan s'il y a une nouvelle version : si un fichier a
 // changé, toute la copie est remplacée d'un coup (jamais de mélange d'anciens et de nouveaux fichiers) et la
 // page affiche « Nouvelle version de l'appli · Afficher ».
 // Aucune donnée de planning ne passe ici : elle reste dans le localStorage de la page.
-const CACHE = 'mh-app-v110';
+const CACHE = 'mh-app-v111';
 const FILES = [
   './', 'index.html', 'app.js', 'core.js', 'team.js', 'style.css', 'xlsx.full.min.js',
   'manifest.json?v=4', 'icon-192.png?v=3', 'icon-512.png?v=3', 'apple-touch-icon.png?v=3',
@@ -93,7 +93,7 @@ self.addEventListener('message', event => {
 self.addEventListener('push', event => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data && event.data.text() }; }
-  event.waitUntil(self.registration.showNotification(data.title || 'Planning COA', {
+  event.waitUntil(self.registration.showNotification(data.title || 'Planning PCE', {
     body: data.body || 'Nouveau planning en ligne.', icon: 'icon-192.png?v=3', badge: 'icon-192.png?v=3', tag: 'planning', renotify: true,
   }));
 });

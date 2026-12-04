@@ -1,7 +1,9 @@
 # Planning COA (ex « Mes Horaires »)
 
-Nom affiché : « Planning COA » (titre, écran d'accueil, manifest). Le préfixe interne `mh_` et le
-PRODID `.ics` « Mes Horaires » restent inchangés (réglages et agendas existants).
+Nom affiché : **« Planning PCE »** depuis le 4 déc. 2026 (demandé ; avant « Planning COA ») : titre, écran d'accueil, manifest,
+impressions, partages, notifications d'essai. Restent inchangés : préfixe interne `mh_`, PRODID `.ics` « Mes Horaires », marque
+`app: 'planning-coa'` des sauvegardes de notes, adresse /horaires/, organisation GitHub, relais `notif/worker.js` (repollé à la main),
+et la mention « Planning COA » de la carte Alertes (libellé affiché par la Boîte à outils, autre appli).
 
 Appli web statique (installable sur l'écran d'accueil) : un agent dépose le tableau de service
 Excel de l'équipe ; le planning est gardé sur le téléphone et affiché dans le **calendrier de
