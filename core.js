@@ -44,6 +44,7 @@
     rouge: { emoji: '🔴', css: 'red' },
     violet: { emoji: '🟣', css: 'purple' },
     rose: { emoji: '🩷', css: 'hotpink' }, // pas de rond rose dans les emoji : cœur rose (agenda du téléphone)
+    turquoise: { emoji: '🩵', css: 'darkturquoise' }, // pas de rond turquoise : cœur bleu clair (agenda du téléphone)
   };
 
   // Effectif prévu par vacation et par groupe (demandé, nov. 2026) : COA 3 matins, 2 soirs, 1 nuit ; ROA 1 de chaque.
