@@ -475,8 +475,8 @@ L'utilisateur échange en français. En ligne : https://planning-equipe-coa.gith
   **aucun nom ni code de service**. Renvoi seulement si la liste change ou toutes les 12 h (`mh_coa_sent`). Clés `mh_coa_link`,
   `mh_coa_sent`. Testé avec exemple-planning.xls (créneaux = planning affiché, aucun envoi au rechargement sans changement).
 - **Aujourd'hui qui pulse** (14 déc. 2026, demandé « pour une meilleure visibilité ») : vue Mois = toute la case respire dans la
-  couleur du service (`@keyframes todayCell`, fond 12 % → 30 % + halo), numéro qui grossit légèrement (`todayNum`) ; vue Liste =
-  halo autour du cadre `.today-box` (`todayBox`) ; 2,2 s ; immobile avec « réduire les animations » et à l'impression.
+  couleur du service (`@keyframes todayCell`, fond 14 % → 48 %, contour 2 px, halo 9 px ; renforcé le même jour : « encore trop discret »), numéro qui grossit légèrement (`todayNum`) ; vue Liste =
+  fond qui se teinte + halo autour du cadre `.today-box` (`todayBox`) ; 1,6 s ; immobile avec « réduire les animations » et à l'impression.
   **Point du 14 déc. 2026** — fait : pulsation du jour actuel (sw v113). Reste à faire : rien en attente. Sur iPhone : toucher
   « Afficher » sur le bandeau de nouvelle version ; si rien ne bouge, vérifier Réglages iPhone → Accessibilité → Mouvement →
   « Réduire les animations » (coupe volontairement la pulsation).
