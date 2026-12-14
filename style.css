@@ -1214,3 +1214,25 @@ main.tab-in > :not([hidden]) { animation: tabIn .3s cubic-bezier(.2, .8, .2, 1) 
 .wk-day { border-radius: 0; }
 .wk-day.today, .wk-day.sel { border-radius: 12px; border-top-color: transparent; }
 .wk-day.sel + .wk-day { border-top-color: transparent; }
+
+/* Aujourd'hui pulse (14 déc. 2026, demandé : « pour une meilleure visibilité ») : toute la case (Mois) ou tout le cadre
+   (Liste) respire dans la couleur du service, avec un halo qui s'élargit ; immobile si « réduire les animations » et à l'impression */
+@keyframes todayCell {
+  0%, 100% { background-color: color-mix(in srgb, var(--wc, var(--accent)) 12%, transparent); box-shadow: 0 0 0 0 color-mix(in srgb, var(--wc, var(--accent)) 55%, transparent); }
+  50% { background-color: color-mix(in srgb, var(--wc, var(--accent)) 30%, transparent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--wc, var(--accent)) 0%, transparent); }
+}
+@keyframes todayBox {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--wc, var(--accent)) 50%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--wc, var(--accent)) 0%, transparent); }
+}
+@keyframes todayNum {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--wc, var(--accent)) 60%, transparent); transform: scale(1); }
+  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--wc, var(--accent)) 0%, transparent); transform: scale(1.08); }
+}
+#calGrid .cal-cell.today { animation: todayCell 2.2s ease-in-out infinite; }
+#calList .today-box { animation: todayBox 2.2s ease-in-out infinite; }
+.cal-cell.today .n, .cal-row.today .n { animation: todayNum 2.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  #calGrid .cal-cell.today, #calList .today-box, .cal-cell.today .n, .cal-row.today .n { animation: none; }
+}
+@media print { #calGrid .cal-cell.today, #calList .today-box, .cal-cell.today .n, .cal-row.today .n { animation: none; } }
