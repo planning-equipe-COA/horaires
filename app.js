@@ -433,10 +433,12 @@
     const plan = C.mergePlan(before, agents, minKeep());
     plan.changes = {};
     let count = 0;
+    const covered = new Set();
+    for (const ag of agents) for (const e of ag.entries) covered.add(C.dateKey(e.date));
     for (const ag of agents) {
       const prev = before && before.agents[ag.name];
       if (!prev) continue;
-      const diff = C.diffSnapshot(prev, ag.entries);
+      const diff = C.diffSnapshot(prev, ag.entries, covered);
       if (diff.changes.length) { plan.changes[ag.name] = diff.changes; count += diff.changes.length; }
     }
     plan.changesSince = before && before.at || null;

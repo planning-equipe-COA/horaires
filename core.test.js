@@ -520,3 +520,23 @@ test('swapOptions : soir puis matin écarté ; temps partiel 32 : 3 jours par se
   const r3 = C.swapOptions(plan3, 'A', '20270107', codes, { today: '20270101' });
   assert.equal(r3.options.filter(o => o.name === 'F' && o.type === 'meme-jour').length, 0);
 });
+
+test('mergePlan : import de janvier + mars d\'un coup ne touche pas février', () => {
+  const d = (m, day) => ({ y: 2027, m, d: day });
+  const feb = [{ name: 'DUPONT', entries: [d(2, 1), d(2, 28)].map(date => ({ date, code: 'M' })) }];
+  let plan = C.mergePlan(null, feb);
+  const janMar = [{ name: 'DUPONT', entries: [d(1, 31), d(3, 1)].map(date => ({ date, code: 'S' })) }];
+  plan = C.mergePlan(plan, janMar);
+  assert.equal(plan.agents.DUPONT['20270201'], 'M');
+  assert.equal(plan.agents.DUPONT['20270228'], 'M');
+  assert.equal(plan.agents.DUPONT['20270131'], 'S');
+  assert.equal(plan.agents.DUPONT['20270301'], 'S');
+});
+
+test('diffSnapshot : un mois absent de l\'import n\'apparaît pas comme modifié', () => {
+  const prev = { '20270131': 'M', '20270215': 'M', '20270301': 'M' };
+  const entries = [{ date: { y: 2027, m: 1, d: 31 }, code: 'S' }, { date: { y: 2027, m: 3, d: 1 }, code: 'M' }];
+  const covered = new Set(['20270131', '20270301']);
+  const d = C.diffSnapshot(prev, entries, covered);
+  assert.deepEqual(d.changes.map(c => c.key), ['20270131']);
+});

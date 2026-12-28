@@ -515,7 +515,8 @@
   // Jours qui ont changé entre l'instantané précédent et le nouveau planning. Seule la période
   // couverte par les deux compte : un nouveau mois n'est pas un « changement ».
   // Une case vidée ou nouvellement remplie apparaît avec '' d'un côté.
-  function diffSnapshot(prev, entries) {
+  // covered (facultatif) : jours couverts par l'import ; les autres (mois absent des fichiers) ne comptent pas
+  function diffSnapshot(prev, entries, covered) {
     const now = snapshotOf(entries);
     const a = keyRange(prev || {}), b = keyRange(now);
     if (!a || !b) return { changes: [], overlap: false };
@@ -524,7 +525,7 @@
     const keys = new Set(Object.keys(prev).concat(Object.keys(now)));
     const changes = [];
     for (const k of keys) {
-      if (k < first || k > last) continue;
+      if (k < first || k > last || (covered && !covered.has(k))) continue;
       const before = prev[k] || '', after = now[k] || '';
       if (before !== after) changes.push({ key: k, before, after });
     }
@@ -547,20 +548,17 @@
 
   // ── Planning gardé sur le téléphone (vue calendrier) ─────────────────────
   // plan = { agents: { NOM: { 'AAAAMMJJ': 'CODE' } } }
-  // Un nouveau tableau remplace toute la période qu'il couvre (pour tous les agents : un agent
+  // Un nouveau tableau remplace tous les jours qu'il couvre (pour tous les agents : un agent
   // absent du nouveau tableau n'a plus de case sur cette période) ; le reste est conservé.
   // Les jours antérieurs à minKey sont oubliés.
   function mergePlan(prev, agents, minKey) {
-    let first = null, last = null;
-    for (const ag of agents) {
-      for (const e of ag.entries) {
-        const k = dateKey(e.date);
-        if (first == null || k < first) first = k;
-        if (last == null || k > last) last = k;
-      }
-    }
+    // Jours couverts par le(s) tableau(x) importé(s) : seuls ceux-là sont remplacés.
+    // (Avant : toute la plage du 1er au dernier jour → en important janvier + mars d'un coup,
+    // février, absent des fichiers, était effacé.)
+    const covered = new Set();
+    for (const ag of agents) for (const e of ag.entries) covered.add(dateKey(e.date));
     const out = { agents: {}, remarks: {} };
-    const keep = k => (!minKey || k >= minKey) && (first == null || k < first || k > last);
+    const keep = k => (!minKey || k >= minKey) && !covered.has(k);
     for (const field of ['agents', 'remarks']) {
       const src = (prev && prev[field]) || {};
       for (const name of Object.keys(src)) {

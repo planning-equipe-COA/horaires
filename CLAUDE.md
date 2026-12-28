@@ -160,7 +160,9 @@ L'utilisateur échange en français. En ligne : https://planning-equipe-coa.gith
 - Case « Seulement à partir d'aujourd'hui » (cochée par défaut, `mh_from_today`) : n'exporte pas les jours passés.
 - Calendrier : `mh_plan` = { agents: { NOM: { AAAAMMJJ: CODE } }, at, file, changes, changesSeen }.
   Toute l'équipe est gardée (pour « Aussi Matin : … » au toucher d'un jour), 400 jours max.
-  `mergePlan` : un nouveau tableau remplace toute sa période, le reste est conservé.
+  `mergePlan` : un nouveau tableau remplace **les jours qu'il couvre** (pas toute la plage du 1er au dernier jour :
+  bug du 28 déc. 2026, janvier + mars → août importés d'un coup effaçaient février, absent des fichiers ; `diffSnapshot`
+  reçoit aussi ces jours couverts pour ne pas signaler le mois absent comme modifié), le reste est conservé.
   Recalculé depuis `state.planBefore` à chaque réglage du fichier (feuille, mois, codes).
   Import de **plusieurs fichiers d'un coup** (`readFiles`, `<input multiple>`, glisser-déposer) :
   meilleure feuille de chaque fichier, triés par date, combinés par `combineResults` (même nom =
@@ -480,3 +482,6 @@ L'utilisateur échange en français. En ligne : https://planning-equipe-coa.gith
   **Point du 14 déc. 2026** — fait : pulsation du jour actuel, renforcée puis validée par Raph (sw v114). Reste à faire : rien en attente. Sur iPhone : toucher
   « Afficher » sur le bandeau de nouvelle version ; si rien ne bouge, vérifier Réglages iPhone → Accessibilité → Mouvement →
   « Réduire les animations » (coupe volontairement la pulsation).
+  **Point du 28 déc. 2026** — fait : import de plusieurs mois non consécutifs corrigé (février effacé), testé sur les vrais
+  tableaux (sw v115). Sur iPhone : « Afficher » sur le bandeau de nouvelle version, puis réimporter février seul et
+  « Envoyer à l'équipe » (ou carte équipe → « Versions précédentes » → restaurer une version d'avant l'import). Reste à faire : rien.
