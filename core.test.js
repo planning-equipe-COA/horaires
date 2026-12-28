@@ -540,3 +540,15 @@ test('diffSnapshot : un mois absent de l\'import n\'apparaît pas comme modifié
   const d = C.diffSnapshot(prev, entries, covered);
   assert.deepEqual(d.changes.map(c => c.key), ['20270131']);
 });
+
+test('principalLeave : 2 semaines civiles entre le 1er mai et le 31 octobre', () => {
+  const set = (a, b) => { const o = new Set(); for (let t = Date.UTC(...a); t <= Date.UTC(...b); t += 864e5) { const d = new Date(t); o.add(C.dateKey({ y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() })); } return o; };
+  const no = () => false;
+  let l = set([2027, 6, 5], [2027, 6, 18]); // lun. 5 → dim. 18 juillet
+  assert.deepEqual(C.principalLeave(2027, no, k => l.has(k)), { from: '20270705', to: '20270718' });
+  l = set([2027, 6, 5], [2027, 6, 17]);
+  assert.equal(C.principalLeave(2027, no, k => l.has(k)), null);
+  assert.ok(C.principalLeave(2027, k => k === '20270718', k => l.has(k)));
+  l = set([2027, 9, 25], [2027, 10, 7]); // fin octobre → novembre
+  assert.equal(C.principalLeave(2027, no, k => l.has(k)), null);
+});

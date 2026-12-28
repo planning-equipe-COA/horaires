@@ -1248,3 +1248,8 @@ main.tab-in > :not([hidden]) { animation: tabIn .3s cubic-bezier(.2, .8, .2, 1) 
   border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); text-decoration: none; }
 .desi-del { display: flex; align-items: center; gap: 6px; margin: 10px auto 0; background: none; border: 0; color: var(--muted);
   font-size: .9rem; padding: 6px 4px; }
+
+/* Congé principal (info RH, 28 déc. 2026) */
+.lc-princ { display: flex; gap: 6px; align-items: flex-start; margin: 10px 0 0; font-size: .85rem; color: var(--warn); }
+.lc-princ.ok { color: var(--ok); }
+.lc-princ .ic { flex: none; margin-top: 2px; }

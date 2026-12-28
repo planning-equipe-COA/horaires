@@ -491,7 +491,12 @@ L'utilisateur échange en français. En ligne : https://planning-equipe-coa.gith
   `desiAt`, `desiN`. Adresse `?desi=1` (reprendre) / `?desi=0` (retirer) ouvre l'onglet Congés et le fait : boutons « Mettre
   dans / Retirer de Planning PCE » de Desiderata (Mes congés). Sur iPhone, un lien ouvre Safari (stockage séparé de l'icône) :
   sans code d'équipe, message « ouvre Planning PCE depuis son icône ». Testé (navigateur, faux tableau chiffré, sw v116).
+- **Congé principal** (28 déc. 2026, info RH transmise par Raph) : au moins 2 semaines civiles d'affilée (lundi → dimanche
+  suivant) entre le 1er mai et le 31 octobre. Raph a confirmé : **R, RF et ATT restent non décomptés** (compteur inchangé),
+  **simple information**. `C.principalLeave(y, off, leave)` (testé) → ligne `#leavePrinc` sous le compteur de Congés (année
+  affichée) : jours posés + Tn incluse + congés au planning, repos du planning dans la période ; vert si fait, orange sinon.
+  Même règle dans Desiderata COA.
   **Point du 28 déc. 2026** — fait : import de plusieurs mois non consécutifs corrigé (février effacé), testé sur les vrais
   tableaux (sw v115). Sur iPhone : « Afficher » sur le bandeau de nouvelle version, puis réimporter février seul et
   « Envoyer à l'équipe » (ou carte équipe → « Versions précédentes » → restaurer une version d'avant l'import). Lien Desiderata ↔ Planning fait (sw v116) : sur iPhone,
-  tester « Reprendre mes desiderata » depuis l'icône Planning une fois des congés posés dans Desiderata. Reste à faire : rien.
+  tester « Reprendre mes desiderata » depuis l'icône Planning une fois des congés posés dans Desiderata. Congé principal ajouté (sw v117). Reste à faire : rien.

@@ -3132,6 +3132,12 @@
     animateCount($('leaveUsed'), used);
     $('leaveLeft').textContent = left >= 0 ? `${left} jour${left > 1 ? 's' : ''} restant${left > 1 ? 's' : ''}` : `${-left} jour${-left > 1 ? 's' : ''} de trop`;
     $('leaveCounter').classList.toggle('over', left < 0);
+    // congé principal (info RH) : 2 semaines civiles d'affilée entre le 1er mai et le 31 octobre — simple information
+    const princ = C.principalLeave(y, k => kindOf(days[k]) === 'repos', k => set.has(k));
+    $('leavePrinc').classList.toggle('ok', !!princ);
+    $('leavePrinc').innerHTML = princ
+      ? `<svg class="ic" aria-hidden="true"><use href="#i-star"/></svg> Congé principal ${y} : du ${esc(fmtLeave(princ.from))} au ${esc(fmtLeave(princ.to))}`
+      : `<svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg> Congé principal ${y} à poser : 2 semaines du lundi au dimanche suivant, entre le 1er mai et le 31 octobre`;
     const rcs = rcCount(Object.keys(leave.days).filter(k => k.slice(0, 4) === String(y)));
     $('leaveRc').hidden = !rcs;
     $('leaveRc').textContent = `+ ${rcs} RC posée${rcs > 1 ? 's' : ''} (non décomptée${rcs > 1 ? 's' : ''} des ${LEAVE_MAX} jours)`;

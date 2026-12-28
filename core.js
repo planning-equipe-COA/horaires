@@ -580,6 +580,22 @@
     return out;
   }
 
+  // Congé principal (info RH du 28 déc. 2026) : au moins 2 semaines civiles d'affilée (lundi → dimanche de la semaine
+  // suivante) entre le 1er mai et le 31 octobre de l'année y. Les repos peuvent en faire partie, avec au moins un jour posé.
+  // off(k) = jour non travaillé, leave(k) = jour posé ; clés AAAAMMJJ. Rend { from, to } ou null. Simple information.
+  function principalLeave(y, off, leave) {
+    const key = t => { const d = new Date(t); return C_dateKey(d); };
+    const C_dateKey = d => String(d.getUTCFullYear()) + String(d.getUTCMonth() + 1).padStart(2, '0') + String(d.getUTCDate()).padStart(2, '0');
+    const DAY = 864e5, end = Date.UTC(y, 9, 31) - 13 * DAY;
+    let t = Date.UTC(y, 4, 1); while (new Date(t).getUTCDay() !== 1) t += DAY;
+    for (; t <= end; t += 7 * DAY) {
+      let ok = true, any = false;
+      for (let i = 0; i < 14 && ok; i++) { const k = key(t + i * DAY); if (leave(k)) any = true; else if (!off(k)) ok = false; }
+      if (ok && any) return { from: key(t), to: key(t + 13 * DAY) };
+    }
+    return null;
+  }
+
   // Semaines du mois, du lundi au dimanche : tableau de 7 cases {y,m,d} ou null
   function monthGrid(y, m) {
     const first = new Date(Date.UTC(y, m - 1, 1));
@@ -992,5 +1008,5 @@
     return lines.join('\r\n') + '\r\n';
   }
 
-  return { DEFAULT_CODES, COLORS, STAFF_LIMITS, staffAlerts, eventTitle, snapshotOf, diffSnapshot, mergeSnapshot, mergePlan, monthGrid, sameShift, dayKind, codeMinutes, isoWeek, monthHours, monthSummary, frenchHolidays, holidayName, teamOfDay, swapOptions, planStats, contractOf, splitName, parseMatrix, combineResults, bestSheet, GROUPS, groupOf, orderAgents, unmatchedRules, sheetToMatrix, buildEvents, buildICS, normCode, dateKey, slug };
+  return { DEFAULT_CODES, COLORS, STAFF_LIMITS, staffAlerts, eventTitle, snapshotOf, diffSnapshot, mergeSnapshot, mergePlan, principalLeave, monthGrid, sameShift, dayKind, codeMinutes, isoWeek, monthHours, monthSummary, frenchHolidays, holidayName, teamOfDay, swapOptions, planStats, contractOf, splitName, parseMatrix, combineResults, bestSheet, GROUPS, groupOf, orderAgents, unmatchedRules, sheetToMatrix, buildEvents, buildICS, normCode, dateKey, slug };
 });
