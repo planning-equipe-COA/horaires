@@ -154,6 +154,10 @@
     if (!res.ok) throw new Error('reseau');
     return res.text();
   }
+  // Autre fichier chiffré du dépôt donnees (ex. desiderata.enc de l'appli Desiderata COA), contenu à jour si possible
+  async function fetchFile(path, fetchFn) {
+    try { return await readFresh(path, fetchFn); } catch (e) { return readPublic(path, fetchFn); }
+  }
   async function fetchPlan(fetchFn, fresh) {
     let text;
     if (fresh) { try { text = await readFresh(PLAN_FILE, fetchFn); } catch (e) { text = undefined; } }
@@ -211,5 +215,5 @@
   }
 
   return { DATA_REPO, PLAN_FILE, KEY_FILE, normCode, encrypt, decrypt, envelopeAt,
-    checkCode, setupKey, setKeyExpiry, fetchPlan, publishPlan, readWithKey, listVersions, readVersion, hashSecret, checkSecret };
+    checkCode, setupKey, setKeyExpiry, fetchPlan, fetchFile, publishPlan, readWithKey, listVersions, readVersion, hashSecret, checkSecret };
 });

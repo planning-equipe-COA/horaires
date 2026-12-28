@@ -664,6 +664,9 @@
 
   let syncing = false, lastSync = 0;
   let syncFresh = /[?&]notif=1/.test(location.search); // ouverte depuis une notification : lecture à jour
+  // ouverte depuis Desiderata COA : ?desi=1 reprendre mes desiderata, ?desi=0 les retirer (onglet Congés)
+  const desiParam = (location.search.match(/[?&]desi=([01])/) || [])[1] || null;
+  if (desiParam) try { history.replaceState(null, '', location.pathname); } catch (e) { /* sans importance */ }
   if (syncFresh) try { history.replaceState(null, '', location.pathname); } catch (e) { /* sans importance */ }
   async function syncTeam(manual) {
     const code = teamCode();
@@ -3116,6 +3119,7 @@
     requestAnimationFrame(step);
   }
   function renderLeave() {
+    renderDesi();
     const { y, m } = state.leave;
     const me = load(STORAGE_NAME_KEY), days = leaveMine(), gmap = groupMap();
     const isCoa = !!me && agentGroup(me, gmap) === 'coa';
@@ -3288,6 +3292,87 @@
     catch (e) { state.leave.msg = { html: esc(text).replace(/\n/g, '<br>') }; }
     renderLeave();
   });
+
+  // ── Lien avec Desiderata COA (28 déc. 2026, demandé) : l'appli Desiderata (dépôt desiderata-coa) chiffre son tableau
+  // avec le même code d'équipe dans donnees/desiderata.enc. « Reprendre mes desiderata » lit mes périodes (entrées et
+  // hors priorités, pas les tours passés) et les pose dans Congés ; leave.desi = { AAAAMMJJ: 1 } garde la trace des jours
+  // repris pour les retirer d'un coup ou les remplacer à la reprise suivante. Un jour posé à la main n'est jamais touché.
+  // Comme « Poser une période » : les repos du planning (sauf Tn) et les congés déjà au planning ne sont pas posés.
+  const DESI_FILE = 'desiderata.enc';
+  const desiNorm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase()
+    .replace(/\s*\(\s*\d+\s*\)\s*$/, '').replace(/\s+/g, ' ').trim();
+  function desiPerson(people, me) {
+    const full = desiNorm(me), base = desiNorm(C.splitName(me).base);
+    let hit = people.filter(p => desiNorm(p.id) === full || desiNorm(p.name) === full);
+    if (!hit.length) hit = people.filter(p => desiNorm(C.splitName(p.name || p.id).base) === base);
+    return hit.length === 1 ? hit[0] : null;
+  }
+  function desiDays(s, id) {
+    const out = {};
+    (s.entries || []).concat(s.extras || []).filter(e => e && e.id === id && !e.pass && e.a && e.b).forEach(e => {
+      const end = e.b.replace(/-/g, '');
+      for (let k = e.a.replace(/-/g, ''), i = 0; k <= end && i < 400; k = shiftKey(k, 1), i++) out[k] = e.rc ? 'RC' : 1;
+    });
+    return out;
+  }
+  function desiClear() {
+    const keys = Object.keys(leave.desi || {});
+    keys.forEach(k => { delete leave.days[k]; });
+    delete leave.desi; delete leave.desiAt; delete leave.desiN;
+    return keys.length;
+  }
+  const desiSay = html => { state.leave.msg = { html }; renderLeave(); };
+  let desiBusy = false;
+  async function desiImport() {
+    const me = load(STORAGE_NAME_KEY), code = teamCode();
+    if (!me) return desiSay('Choisis d’abord ton nom : Réglages → « Je suis ».');
+    if (!code) return desiSay(isIOS && !isStandalone
+      ? 'Ouvre Planning PCE depuis son icône d’écran d’accueil, onglet Congés, puis « Reprendre mes desiderata ».'
+      : 'Rejoins d’abord l’équipe (Réglages → Code d’équipe) : les desiderata sont chiffrés avec le même code.');
+    if (desiBusy) return;
+    desiBusy = true; $('desiGet').disabled = true; desiSay('Lecture des desiderata…');
+    try {
+      let text;
+      try { text = await T.fetchFile(DESI_FILE); } catch (e) { return desiSay('Pas de connexion : réessaie dans un instant.'); }
+      if (!text) return desiSay('Aucun tableau de desiderata en ligne pour l’instant.');
+      let s;
+      try { s = await T.decrypt(text, code); } catch (e) { return desiSay('Le code d’équipe de ce téléphone n’ouvre pas les desiderata.'); }
+      const p = desiPerson((s && s.people) || [], me);
+      if (!p) return desiSay(`${esc(shown(me))} n’est pas dans le tableau des desiderata (ou y est écrit autrement).`);
+      const got = desiDays(s, p.id), days = leaveMine();
+      const isRest = k => days[k] && days[k] !== 'TN' && kindOf(days[k]) === 'repos';
+      state.leave.setBefore = leaveSet();
+      const before = desiClear();
+      const keys = Object.keys(got).sort().filter(k => !isRest(k) && kindOf(days[k]) !== 'conge' && leave.days[k] == null);
+      if (keys.length) leave.desi = {};
+      keys.forEach(k => { leave.days[k] = got[k]; leave.desi[k] = 1; });
+      if (keys.length) { leave.desiAt = Date.now(); leave.desiN = keys.length; }
+      saveLeave();
+      if (keys.length) { const d = keyToDate(keys[0]); state.leave.y = d.y; state.leave.m = d.m; }
+      const n = keys.length, rc = keys.filter(isRC).length;
+      desiSay(n ? `${n} jour${n > 1 ? 's' : ''} repris des desiderata${rc ? ` (dont ${rc} RC)` : ''}${before ? ', à la place de ceux repris avant' : ''}.`
+        : before ? 'Plus aucun desiderata à ton nom : les jours repris avant sont retirés.' : 'Aucun desiderata posé à ton nom pour l’instant.');
+    } finally { desiBusy = false; $('desiGet').disabled = false; }
+  }
+  function renderDesi() {
+    const n = Object.keys(leave.desi || {}).length;
+    $('desiDel').hidden = !n;
+    $('desiState').textContent = n && leave.desiAt
+      ? `${n} jour${n > 1 ? 's' : ''} repris le ${new Date(leave.desiAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}. Reprendre à nouveau remplace ces jours.`
+      : 'Une fois tes congés validés, reprends ici ceux posés dans Desiderata.';
+  }
+  $('desiGet').addEventListener('click', desiImport);
+  $('desiDel').addEventListener('click', () => {
+    state.leave.setBefore = leaveSet();
+    const n = desiClear(); saveLeave();
+    desiSay(`${n} jour${n > 1 ? 's' : ''} des desiderata retiré${n > 1 ? 's' : ''}. Les jours posés à la main restent.`);
+  });
+  if (desiParam) setTimeout(() => {
+    setTab('conges');
+    if (desiParam === '1') desiImport();
+    else if (Object.keys(leave.desi || {}).length) $('desiDel').click();
+    else desiSay('Aucun jour repris des desiderata sur ce téléphone.');
+  }, 0);
 
   // ── Appui long puis glisser : prendre plusieurs jours d'un geste (demandé). Le premier jour décide : poser ou retirer.
   // Suivi au doigt par les événements tactiles (l'iPhone peut annuler les Pointer Events en cours de glisser : on

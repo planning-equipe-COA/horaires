@@ -1236,3 +1236,15 @@ main.tab-in > :not([hidden]) { animation: tabIn .3s cubic-bezier(.2, .8, .2, 1) 
   #calGrid .cal-cell.today, #calList .today-box, .cal-cell.today .n, .cal-row.today .n { animation: none; }
 }
 @media print { #calGrid .cal-cell.today, #calList .today-box, .cal-cell.today .n, .cal-row.today .n { animation: none; } }
+
+/* ── Lien avec Desiderata COA (28 déc. 2026) ── */
+.desi-box { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--card); }
+.desi-top { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+.desi-top strong { display: block; }
+.desi-top .hint { display: block; margin: 2px 0 0; }
+.desi-ic { flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
+  background: #6aa84f; color: #fff; }
+.desi-box .btn-link { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 46px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); text-decoration: none; }
+.desi-del { display: flex; align-items: center; gap: 6px; margin: 10px auto 0; background: none; border: 0; color: var(--muted);
+  font-size: .9rem; padding: 6px 4px; }

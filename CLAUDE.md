@@ -482,6 +482,16 @@ L'utilisateur échange en français. En ligne : https://planning-equipe-coa.gith
   **Point du 14 déc. 2026** — fait : pulsation du jour actuel, renforcée puis validée par Raph (sw v114). Reste à faire : rien en attente. Sur iPhone : toucher
   « Afficher » sur le bandeau de nouvelle version ; si rien ne bouge, vérifier Réglages iPhone → Accessibilité → Mouvement →
   « Réduire les animations » (coupe volontairement la pulsation).
+- **Lien avec Desiderata COA** (28 déc. 2026, demandé ; appli à part, dépôt `planning-equipe-COA/desiderata-coa`, même code
+  d'équipe, tableau chiffré `donnees/desiderata.enc`) : encadré `#desiBox` dans Congés, sous « Poser une période » :
+  « Reprendre mes desiderata » (`desiImport` : `T.fetchFile` + `T.decrypt`, personne trouvée par nom exact puis nom de base
+  sans accents ni contrat, `desiPerson` ; périodes `entries` + `extras` sauf `pass`, RC gardées en RC ; repos du planning sauf
+  Tn et congés déjà au planning non posés, jours posés à la main jamais touchés), « Ouvrir Desiderata » (lien), « Retirer les
+  jours repris des desiderata » (`desiClear`). `leave.desi` { AAAAMMJJ: 1 } = jours repris (remplacés à chaque reprise),
+  `desiAt`, `desiN`. Adresse `?desi=1` (reprendre) / `?desi=0` (retirer) ouvre l'onglet Congés et le fait : boutons « Mettre
+  dans / Retirer de Planning PCE » de Desiderata (Mes congés). Sur iPhone, un lien ouvre Safari (stockage séparé de l'icône) :
+  sans code d'équipe, message « ouvre Planning PCE depuis son icône ». Testé (navigateur, faux tableau chiffré, sw v116).
   **Point du 28 déc. 2026** — fait : import de plusieurs mois non consécutifs corrigé (février effacé), testé sur les vrais
   tableaux (sw v115). Sur iPhone : « Afficher » sur le bandeau de nouvelle version, puis réimporter février seul et
-  « Envoyer à l'équipe » (ou carte équipe → « Versions précédentes » → restaurer une version d'avant l'import). Reste à faire : rien.
+  « Envoyer à l'équipe » (ou carte équipe → « Versions précédentes » → restaurer une version d'avant l'import). Lien Desiderata ↔ Planning fait (sw v116) : sur iPhone,
+  tester « Reprendre mes desiderata » depuis l'icône Planning une fois des congés posés dans Desiderata. Reste à faire : rien.
